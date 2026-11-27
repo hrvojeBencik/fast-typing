@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl" data-theme="carbon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>дактило.тип — Српска ћирилица | Тренер за класу дактилографа</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Заглавље -->
+    <header class="top-header fade-on-focus">
+      <div class="brand" id="brand-reset" title="Почетак / Нови тест">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+            <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-sub">српска ћирилица</span>
+          <span class="brand-title">дактило<span class="accent">.</span>тип</span>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="Главни мени">
+        <button id="btn-layout-toggle" class="icon-pill" type="button" title="Промени начин уноса тастатуре">
+          <span class="dot-indicator" id="layout-dot"></span>
+          <span id="layout-label">Уграђена SR</span>
+        </button>
+
+        <button id="btn-keyboard-toggle" class="icon-btn" type="button" title="Прикажи/сакриј визуелну тастатуру">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"></path>
+          </svg>
+          <span class="btn-label">Тастатура</span>
+        </button>
+
+        <button id="btn-guide" class="icon-btn" type="button" title="Правила за полагање класе дактилографа">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span class="btn-label">Класе</span>
+        </button>
+
+        <button id="btn-history" class="icon-btn" type="button" title="Лични рекорди и историја">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20V10"></path>
+            <path d="M18 20V4"></path>
+            <path d="M6 20v-4"></path>
+          </svg>
+          <span class="btn-label">Напредак</span>
+        </button>
+
+        <button id="btn-settings" class="icon-btn" type="button" title="Подешавања изгледа и звука">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="btn-label">Подешавања</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Конфигурациона трака (Monkeytype стил) -->
+    <div id="config-bar" class="config-bar fade-on-focus" role="toolbar" aria-label="Подешавање теста">
+      <div class="config-group" id="modifier-group">
+        <button class="cfg-btn" data-mod="punctuation" type="button" title="Укључи знаке интерпункције">
+          <span class="cfg-sym">@</span> интерпункција
+        </button>
+        <button class="cfg-btn" data-mod="numbers" type="button" title="Укључи бројеве у текст">
+          <span class="cfg-sym">#</span> бројеви
+        </button>
+        <button class="cfg-btn" data-mod="uppercase" type="button" title="Укључи велика почетна слова">
+          <span class="cfg-sym">Аа</span> велика
+        </button>
+      </div>
+
+      <div class="config-divider"></div>
+
+      <div class="config-group" id="mode-group">
+        <button class="cfg-btn active" data-mode="time" type="button">време</button>
+        <button class="cfg-btn" data-mode="words" type="button">речи</button>
+        <button class="cfg-btn" data-mode="text" type="button">текст</button>
+        <button class="cfg-btn" data-mode="hard" type="button" title="Вежба речи са љ, њ, џ, ђ, ћ, ч, ж, ш">тешка слова</button>
+        <button class="cfg-btn" data-mode="exam" type="button" title="Званична симулација: 3 рада по 5 минута">испит (класа)</button>
+      </div>
+
+      <div class="config-divider"></div>
+
+      <div class="config-group" id="submode-group">
+        <!-- Динамички се попуњава у app.js -->
+      </div>
+    </div>
+
+    <!-- Главна зона за куцање -->
+    <main class="main-stage">
+      <!-- Екран теста -->
+      <section id="typing-view" class="typing-view">
+        <div id="latin-warning" class="latin-warning hidden" role="status">
+          <span>Примећен је унос латиницом. Пребаците системску тастатуру на <strong>Српску ћирилицу</strong> или укључите уграђени распоред.</span>
+          <button id="btn-switch-builtin" class="inline-action-btn" type="button">Укључи уграђену SR</button>
+        </div>
+
+        <div id="active-drill-banner" class="drill-banner hidden">
+          <span id="drill-banner-text"></span>
+          <button id="btn-clear-drill" class="inline-action-btn" type="button">Врати на све речи</button>
+        </div>
+
+        <div id="exam-session-bar" class="exam-session-bar hidden">
+          <div class="exam-step" data-attempt="0">Рад 1/3: <strong id="exam-score-0">—</strong></div>
+          <div class="exam-step" data-attempt="1">Рад 2/3: <strong id="exam-score-1">—</strong></div>
+          <div class="exam-step" data-attempt="2">Рад 3/3: <strong id="exam-score-2">—</strong></div>
+          <div class="exam-best">Најбољи: <strong id="exam-best-score">—</strong></div>
+          <button id="btn-reset-exam" class="inline-action-btn" type="button" title="Нова серија од 3 испитна рада">Нови испит</button>
+        </div>
+
+        <!-- Информације уживо изнад текста -->
+        <div class="live-hud">
+          <div class="hud-left">
+            <span id="live-progress" class="live-timer">30</span>
+            <span id="text-meta-label" class="text-meta-label hidden"></span>
+          </div>
+          <div class="hud-right">
+            <span class="hud-stat" title="Откуцаји у минути (дактилографски стандард)">
+              <strong id="live-cpm">0</strong> <small>оум</small>
+            </span>
+            <span class="hud-stat" title="Тачност у процентима">
+              <strong id="live-acc">100%</strong>
+            </span>
+            <span class="hud-stat" title="Број грешака">
+              <strong id="live-err">0</strong> <small>гр</small>
+            </span>
+            <span id="live-class-badge" class="class-pill">—</span>
+          </div>
+        </div>
+
+        <!-- Контејнер са речима -->
+        <div id="typing-container" class="typing-container" tabindex="0" aria-label="Поље за куцање ћириличног текста">
+          <input
+            id="hidden-input"
+            class="hidden-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Унос текста"
+          />
+          <div id="focus-overlay" class="focus-overlay hidden">
+            <span>Кликните овде или притисните било који тастер за наставак</span>
+          </div>
+          <div id="words-viewport" class="words-viewport">
+            <div id="caret" class="caret caret-line"></div>
+            <div id="words" class="words"></div>
+          </div>
+        </div>
+
+        <!-- Брзе контроле испод текста -->
+        <div class="typing-controls fade-on-focus">
+          <button id="btn-restart" class="control-icon-btn" type="button" title="Понови тест (Tab + Enter)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+          <button id="btn-next-test" class="control-icon-btn" type="button" title="Нови насумични тест">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="5 4 15 12 5 20 5 4"></polyline>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Визуелна тастатура са водичем за прсте -->
+        <div id="visual-keyboard-wrap" class="visual-keyboard-wrap fade-on-focus">
+          <div class="vk-header">
+            <span id="vk-next-hint" class="vk-hint">Следећи тастер: <strong>—</strong></span>
+            <div class="vk-legend">
+              <span class="leg f-L5">мали</span>
+              <span class="leg f-L4">домали</span>
+              <span class="leg f-L3">средњи</span>
+              <span class="leg f-L2">кажипрст</span>
+              <span class="leg f-THUMB">палац</span>
+            </div>
+          </div>
+          <div id="visual-keyboard" class="visual-keyboard" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- Екран резултата (Monkeytype стил) -->
+      <section id="result-view" class="result-view hidden" aria-live="polite">
+        <div class="result-top-grid">
+          <div class="result-primary-stats">
+            <div class="big-stat">
+              <span class="stat-label">откуцаја / мин (оум)</span>
+              <span id="res-cpm" class="stat-value accent">0</span>
+            </div>
+            <div class="big-stat">
+              <span class="stat-label">тачност</span>
+              <span id="res-acc" class="stat-value accent">100%</span>
+            </div>
+            <div class="class-result-box">
+              <span class="stat-label">оцењена класа</span>
+              <div id="res-class-badge" class="res-class-badge">III класа</div>
+              <p id="res-class-desc" class="res-class-desc"></p>
+              <p id="res-class-warning" class="res-class-warning hidden"></p>
+            </div>
+          </div>
+
+          <div class="result-chart-wrap">
+            <canvas id="result-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="result-secondary-grid">
+          <div class="mini-stat">
+            <span class="stat-label">wpm (5 зн.)</span>
+            <span id="res-wpm" class="mini-value">0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-label">сирово (оум)</span>
+            <span id="res-raw-cpm" class="mini-value">0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-label">карактери</span>
+            <span id="res-chars" class="mini-value" title="тачни / погрешни / вишак / пропуштени">0/0/0/0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-label">грешке</span>
+            <span id="res-errors" class="mini-value">0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-label">конзистентност</span>
+            <span id="res-consistency" class="mini-value">100%</span>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-label">време</span>
+            <span id="res-time" class="mini-value">0s</span>
+          </div>
+        </div>
+
+        <!-- Анализа слабих слова -->
+        <div id="weak-letters-panel" class="weak-letters-panel hidden">
+          <div class="weak-info">
+            <span class="stat-label">слабе тачке у овом тесту</span>
+            <div id="weak-letters-list" class="weak-letters-list"></div>
+          </div>
+          <button id="btn-practice-weak" class="primary-btn" type="button">Вежбај ова слова</button>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-res-next" class="action-btn primary" type="button" title="Следећи тест">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="5 4 15 12 5 20 5 4"></polyline>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+            Следећи тест
+          </button>
+          <button id="btn-res-repeat" class="action-btn" type="button" title="Понови исти текст">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Понови исти текст
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Подножје са пречицама -->
+    <footer class="bottom-footer fade-on-focus">
+      <div class="shortcuts">
+        <span><kbd>tab</kbd> + <kbd>enter</kbd> — понови тест</span>
+        <span><kbd>esc</kbd> — брзи ресет</span>
+        <span><kbd>ctrl</kbd> + <kbd>⌫</kbd> — обриши реч</span>
+      </div>
+      <div class="footer-note">
+        <span>Ћирилични дактило-тренер (QWERTZ SR)</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Модал: Правила за класу дактилографа -->
+  <div id="modal-guide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="guide-title">Полагање класе дактилографа — водич</h2>
+        <button class="modal-close" data-close-modal="modal-guide" type="button" aria-label="Затвори">✕</button>
+      </div>
+      <div class="modal-body guide-content">
+        <p>На званичном испиту брзина се мери у <strong>откуцајима у минути (ОУМ)</strong>, укључујући и размаке, уз строгу контролу грешака.</p>
+        <div class="class-table">
+          <div class="class-row">
+            <span class="badge-ia">I А класа</span>
+            <span><strong>350+</strong> отк/мин (~70+ WPM)</span>
+            <small>Врхунски професионални ниво</small>
+          </div>
+          <div class="class-row">
+            <span class="badge-ib">I Б класа</span>
+            <span><strong>300–349</strong> отк/мин (~60–69 WPM)</span>
+            <small>Висока стручна спремност</small>
+          </div>
+          <div class="class-row">
+            <span class="badge-ii">II класа</span>
+            <span><strong>250–299</strong> отк/мин (~50–59 WPM)</span>
+            <small>Чест услов за судове и управу</small>
+          </div>
+          <div class="class-row">
+            <span class="badge-iii">III класа</span>
+            <span><strong>160–249</strong> отк/мин (~32–49 WPM)</span>
+            <small>Основна квалификована класа</small>
+          </div>
+        </div>
+        <h3>Како изгледа испит?</h3>
+        <ul>
+          <li>Куцају се <strong>3 различита текста по 5 минута</strong>, а за коначну оцену узима се <strong>најбољи рад</strong>.</li>
+          <li>У режиму <strong>«испит (класа)»</strong> у овој апликацији добијаш баш такву серију од 3 рада по 5 минута.</li>
+          <li>За високе класе дозвољено је обично <strong>до 3 грешке</strong> — битнији је уједначен ритам него јурњава са брисањем.</li>
+          <li>Постављање прстију: лева рука на <strong>А С Д Ф</strong>, десна на <strong>Ј К Л Ч</strong>, палчеви на размакници.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модал: Историја и лични рекорди -->
+  <div id="modal-history" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h2 id="history-title">Лични рекорди и историја</h2>
+        <button class="modal-close" data-close-modal="modal-history" type="button" aria-label="Затвори">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="pb-grid" class="pb-grid"></div>
+        <div class="history-head-row">
+          <h3>Последњи тестови</h3>
+          <button id="btn-clear-history" class="inline-action-btn danger" type="button">Обриши историју</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модал: Подешавања -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settings-title">Подешавања</h2>
+        <button class="modal-close" data-close-modal="modal-settings" type="button" aria-label="Затвори">✕</button>
+      </div>
+      <div class="modal-body settings-grid">
+        <div class="setting-row">
+          <div>
+            <strong>Тема изгледа</strong>
+            <small>Тамне теме за вежбу или светли «Папир» за осећај испита</small>
+          </div>
+          <select id="set-theme" class="select-input">
+            <option value="carbon">Carbon</option>
+            <option value="serika-dark">Serika Dark (Monkeytype)</option>
+            <option value="nord">Nord</option>
+            <option value="papir-light">Папир (Светла)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Начин уноса тастатуре</strong>
+            <small>«Уграђена SR» аутоматски куца српску ћирилицу на било ком систему</small>
+          </div>
+          <select id="set-input-mode" class="select-input">
+            <option value="virtual">Уграђена SR ћирилица (QWERTZ)</option>
+            <option value="system">Системска тастатура (OS)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Облик курсора</strong>
+            <small>Стил показивача текућег слова</small>
+          </div>
+          <select id="set-caret" class="select-input">
+            <option value="line">Линија (|)</option>
+            <option value="block">Блок</option>
+            <option value="underline">Доња црта (_)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Звук тастера</strong>
+            <small>Суптилни звучни одзив при куцању и грешци</small>
+          </div>
+          <select id="set-sound" class="select-input">
+            <option value="soft">Благи клик</option>
+            <option value="mech">Механичка тастатура</option>
+            <option value="off">Искључено</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Визуелна тастатура са прстима</strong>
+            <small>Приказује следеће слово и препоручени прст испод текста</small>
+          </div>
+          <input id="set-show-vk" type="checkbox" class="toggle-check" checked />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Дискретни фокус током куцања</strong>
+            <small>Пригушује горњу траку и дугмад док куцаш</small>
+          </div>
+          <input id="set-focus-fade" type="checkbox" class="toggle-check" checked />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
