@@ -1,7 +1,8 @@
 import {
   EXAM_TEXTS,
-  VIRTUAL_SR_MAP,
-  VISUAL_KEYBOARD_ROWS,
+  cyrillicToLatin,
+  getVirtualMapForScript,
+  getVisualKeyboardRows,
   getTypistClass
 } from '../data/serbian.js';
 import { TypingEngine, generateWordList } from './engine.js';
@@ -22,16 +23,18 @@ const FINGER_NAMES = {
   THUMB: 'палац (размакница)'
 };
 
-// Обрнута мапа: ћирилични знак -> { code, shift }
-const CHAR_TO_KEY = {};
-for (const [code, pair] of Object.entries(VIRTUAL_SR_MAP)) {
-  const [normal, shifted] = pair;
-  if (!CHAR_TO_KEY[normal]) CHAR_TO_KEY[normal] = { code, shift: false };
-  if (shifted && !CHAR_TO_KEY[shifted]) CHAR_TO_KEY[shifted] = { code, shift: true };
+let CHAR_TO_KEY = {};
+function rebuildCharToKey(script) {
+  CHAR_TO_KEY = {};
+  const map = getVirtualMapForScript(script);
+  for (const [code, pair] of Object.entries(map)) {
+    const [normal, shifted] = pair;
+    if (!CHAR_TO_KEY[normal]) CHAR_TO_KEY[normal] = { code, shift: false };
+    if (shifted && !CHAR_TO_KEY[shifted]) CHAR_TO_KEY[shifted] = { code, shift: true };
+  }
+  CHAR_TO_KEY['„'] = { code: 'Digit2', shift: true };
+  CHAR_TO_KEY['“'] = { code: 'Digit2', shift: true };
 }
-// Додатна резерва за наводнике и сличне знакове
-CHAR_TO_KEY['„'] = { code: 'Digit2', shift: true };
-CHAR_TO_KEY['“'] = { code: 'Digit2', shift: true };
 
 const DEFAULT_PERSISTENT = {
   settings: {
@@ -43,6 +46,7 @@ const DEFAULT_PERSISTENT = {
     focusFade: true
   },
   config: {
+    script: 'cyrillic', // 'cyrillic' | 'latin'
     mode: 'time', // 'time' | 'words' | 'text' | 'hard' | 'exam'
     timeValue: 30,
     wordsValue: 25,
@@ -114,6 +118,10 @@ const vkNextHint = document.getElementById('vk-next-hint');
 
 const layoutLabel = document.getElementById('layout-label');
 const layoutDot = document.getElementById('layout-dot');
+const brandSub = document.getElementById('brand-sub');
+const scriptBadge = document.getElementById('script-badge');
+const scriptLabel = document.getElementById('script-label');
+const latinWarningText = document.getElementById('latin-warning-text');
 
 // Стање сесије
 let engine = null;
@@ -131,11 +139,13 @@ let examAttempts = [null, null, null];
 let activeExamAttempt = 0;
 
 // --- Иницијализација визуелне тастатуре ---
-const vkKeyElements = {};
+let vkKeyElements = {};
 
 function buildVisualKeyboard() {
+  vkKeyElements = {};
   visualKeyboardEl.innerHTML = '';
-  for (const row of VISUAL_KEYBOARD_ROWS) {
+  const rows = getVisualKeyboardRows(persisted.config.script);
+  for (const row of rows) {
     const rowEl = document.createElement('div');
     rowEl.className = 'vk-row';
     for (const keyDef of row) {
@@ -225,6 +235,13 @@ function applySettingsToUI() {
     layoutDot.classList.add('system');
   }
 
+  // Синхронизација писма
+  const isLatin = persisted.config.script === 'latin';
+  brandSub.textContent = isLatin ? 'srpska latinica' : 'српска ћирилица';
+  scriptBadge.textContent = isLatin ? 'Lat' : 'Ћир';
+  scriptLabel.textContent = isLatin ? 'Latinica' : 'Ћирилица';
+  document.getElementById('set-script').value = persisted.config.script;
+
   // Синхронизација контрола у модалу
   document.getElementById('set-theme').value = s.theme;
   document.getElementById('set-input-mode').value = s.inputMode;
@@ -296,10 +313,14 @@ function renderConfigBar() {
       startNewTest();
     });
 
+    const cat = cfg.script === 'latin'
+      ? cyrillicToLatin(EXAM_TEXTS[cfg.textIndex].category)
+      : EXAM_TEXTS[cfg.textIndex].category;
+
     const labelBtn = document.createElement('button');
     labelBtn.type = 'button';
     labelBtn.className = 'cfg-btn active';
-    labelBtn.textContent = `${cfg.textIndex + 1}/${EXAM_TEXTS.length}: ${EXAM_TEXTS[cfg.textIndex].category}`;
+    labelBtn.textContent = `${cfg.textIndex + 1}/${EXAM_TEXTS.length}: ${cat}`;
     labelBtn.addEventListener('click', () => {
       cfg.textIndex = (cfg.textIndex + 1) % EXAM_TEXTS.length;
       saveState();
@@ -319,7 +340,19 @@ function renderConfigBar() {
       startNewTest();
     });
 
-    submodeGroup.append(prevBtn, labelBtn, nextBtn);
+    const randomBtn = document.createElement('button');
+    randomBtn.type = 'button';
+    randomBtn.className = 'cfg-btn';
+    randomBtn.textContent = 'насумични';
+    randomBtn.title = 'Изабери насумични текст';
+    randomBtn.addEventListener('click', () => {
+      pickRandomTextIndex();
+      saveState();
+      renderConfigBar();
+      startNewTest();
+    });
+
+    submodeGroup.append(prevBtn, labelBtn, nextBtn, randomBtn);
   } else if (cfg.mode === 'exam') {
     const infoBtn = document.createElement('button');
     infoBtn.type = 'button';
@@ -496,6 +529,28 @@ function startTimerLoop() {
   }, 1000);
 }
 
+function pickRandomTextIndex() {
+  const cfg = persisted.config;
+  if (EXAM_TEXTS.length <= 1) return 0;
+  let next;
+  do {
+    next = Math.floor(Math.random() * EXAM_TEXTS.length);
+  } while (next === cfg.textIndex);
+  cfg.textIndex = next;
+  return next;
+}
+
+function setScript(nextScript) {
+  persisted.config.script = nextScript === 'latin' ? 'latin' : 'cyrillic';
+  targetLettersDrill = [];
+  saveState();
+  rebuildCharToKey(persisted.config.script);
+  buildVisualKeyboard();
+  applySettingsToUI();
+  renderConfigBar();
+  startNewTest();
+}
+
 // --- Покретање и завршетак теста ---
 function startNewTest({ repeatSame = false } = {}) {
   stopTimer();
@@ -517,6 +572,7 @@ function startNewTest({ repeatSame = false } = {}) {
 
     const generated = generateWordList({
       mode: cfg.mode,
+      script: cfg.script,
       count,
       punctuation: cfg.punctuation,
       numbers: cfg.numbers,
@@ -597,7 +653,8 @@ function completeTest() {
   const cfg = persisted.config;
 
   // Сачувај у историју и ПБ
-  const modeKey =
+  const scriptTag = cfg.script === 'latin' ? 'лат' : 'ћир';
+  const baseMode =
     cfg.mode === 'time'
       ? `време ${cfg.timeValue}с`
       : cfg.mode === 'words'
@@ -607,6 +664,7 @@ function completeTest() {
       : cfg.mode === 'hard'
       ? `тешка слова`
       : `испит 5м`;
+  const modeKey = `${baseMode} (${scriptTag})`;
 
   persisted.history.unshift({
     mode: modeKey,
@@ -710,6 +768,7 @@ function ensureExtraWordsIfNeeded() {
   if ((cfg.mode === 'time' || cfg.mode === 'exam') && engine.words.length - engine.currentWordIndex < 25) {
     const more = generateWordList({
       mode: cfg.mode === 'exam' ? 'exam' : 'time',
+      script: cfg.script,
       count: 40,
       punctuation: cfg.punctuation,
       numbers: cfg.numbers,
@@ -775,7 +834,7 @@ function handleBackspace(ctrlKey) {
 }
 
 function mapVirtualKey(e) {
-  const pair = VIRTUAL_SR_MAP[e.code];
+  const pair = getVirtualMapForScript(persisted.config.script)[e.code];
   if (!pair) return null;
   const [normal, shifted] = pair;
   const isLetter = /^Key[A-Z]$/.test(e.code) || ['BracketLeft', 'BracketRight', 'Backslash', 'Semicolon', 'Quote'].includes(e.code);
@@ -868,11 +927,24 @@ document.addEventListener('keydown', (e) => {
   if (e.key.length === 1) {
     e.preventDefault();
     flashPressedKey(e.code);
-    // Упозори ако куца латиницом а очекује се ћирилица
-    if (/[a-zA-Z]/.test(e.key) && /[а-яА-ЯђјљњћџЂЈЉЊЋЏ]/.test(engine.expectedChar || '')) {
-      latinWarning.classList.remove('hidden');
-    } else if (/[а-яА-ЯђјљњћџЂЈЉЊЋЏ]/.test(e.key)) {
-      latinWarning.classList.add('hidden');
+    const expected = engine.expectedChar || '';
+    const isCyrInput = /[а-яА-ЯђјљњћџЂЈЉЊЋЏ]/.test(e.key);
+    const isLatInput = /[a-zA-ZčćđšžČĆĐŠŽ]/.test(e.key);
+
+    if (persisted.config.script === 'cyrillic') {
+      if (isLatInput && /[а-яА-ЯђјљњћџЂЈЉЊЋЏ]/.test(expected)) {
+        latinWarningText.innerHTML = 'Примећен је унос латиницом. Пребаците системску тастатуру на <strong>Српску ћирилицу</strong> или укључите уграђени распоред.';
+        latinWarning.classList.remove('hidden');
+      } else if (isCyrInput) {
+        latinWarning.classList.add('hidden');
+      }
+    } else {
+      if (isCyrInput && /[a-zA-ZčćđšžČĆĐŠŽ]/.test(expected)) {
+        latinWarningText.innerHTML = 'Примећен је унос ћирилицом. Пребаците системску тастатуру на <strong>Српску латиницу</strong> или укључите уграђени распоред.';
+        latinWarning.classList.remove('hidden');
+      } else if (isLatInput) {
+        latinWarning.classList.add('hidden');
+      }
     }
     handleCharInput(e.key);
   }
@@ -930,11 +1002,24 @@ modeGroup.addEventListener('click', (e) => {
   startNewTest();
 });
 
+function goNextTest() {
+  if (persisted.config.mode === 'text') {
+    pickRandomTextIndex();
+    saveState();
+    renderConfigBar();
+  }
+  startNewTest();
+}
+
 document.getElementById('btn-restart').addEventListener('click', () => startNewTest({ repeatSame: true }));
-document.getElementById('btn-next-test').addEventListener('click', () => startNewTest());
+document.getElementById('btn-next-test').addEventListener('click', goNextTest);
 document.getElementById('brand-reset').addEventListener('click', () => startNewTest());
-document.getElementById('btn-res-next').addEventListener('click', () => startNewTest());
+document.getElementById('btn-res-next').addEventListener('click', goNextTest);
 document.getElementById('btn-res-repeat').addEventListener('click', () => startNewTest({ repeatSame: true }));
+
+document.getElementById('btn-script-toggle').addEventListener('click', () => {
+  setScript(persisted.config.script === 'cyrillic' ? 'latin' : 'cyrillic');
+});
 
 document.getElementById('btn-clear-drill').addEventListener('click', () => {
   targetLettersDrill = [];
@@ -1006,6 +1091,10 @@ document.getElementById('set-theme').addEventListener('change', (e) => {
   if (!resultView.classList.contains('hidden')) {
     renderResultChart(document.getElementById('result-chart'), engine.timeline);
   }
+});
+
+document.getElementById('set-script').addEventListener('change', (e) => {
+  setScript(e.target.value);
 });
 
 document.getElementById('set-input-mode').addEventListener('change', (e) => {
@@ -1091,6 +1180,7 @@ window.addEventListener('resize', () => {
 });
 
 // Покретање апликације
+rebuildCharToKey(persisted.config.script);
 buildVisualKeyboard();
 applySettingsToUI();
 renderConfigBar();

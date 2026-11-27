@@ -24,12 +24,17 @@
           </svg>
         </span>
         <div class="brand-text">
-          <span class="brand-sub">српска ћирилица</span>
+          <span id="brand-sub" class="brand-sub">српска ћирилица</span>
           <span class="brand-title">дактило<span class="accent">.</span>тип</span>
         </div>
       </div>
 
       <nav class="header-actions" aria-label="Главни мени">
+        <button id="btn-script-toggle" class="icon-pill" type="button" title="Промени писмо (Ћирилица / Latinica)">
+          <span class="script-badge" id="script-badge">Ћир</span>
+          <span id="script-label">Ћирилица</span>
+        </button>
+
         <button id="btn-layout-toggle" class="icon-pill" type="button" title="Промени начин уноса тастатуре">
           <span class="dot-indicator" id="layout-dot"></span>
           <span id="layout-label">Уграђена SR</span>
@@ -106,7 +111,7 @@
       <!-- Екран теста -->
       <section id="typing-view" class="typing-view">
         <div id="latin-warning" class="latin-warning hidden" role="status">
-          <span>Примећен је унос латиницом. Пребаците системску тастатуру на <strong>Српску ћирилицу</strong> или укључите уграђени распоред.</span>
+          <span id="latin-warning-text">Примећен је погрешан распоред тастатуре. Пребаците системску тастатуру или укључите уграђени распоред.</span>
           <button id="btn-switch-builtin" class="inline-action-btn" type="button">Укључи уграђену SR</button>
         </div>
 
@@ -372,11 +377,22 @@
 
         <div class="setting-row">
           <div>
+            <strong>Писмо за вежбу</strong>
+            <small>Изабери српску ћирилицу или српску латиницу</small>
+          </div>
+          <select id="set-script" class="select-input">
+            <option value="cyrillic">Ћирилица</option>
+            <option value="latin">Latinica</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
             <strong>Начин уноса тастатуре</strong>
-            <small>«Уграђена SR» аутоматски куца српску ћирилицу на било ком систему</small>
+            <small>«Уграђена SR» аутоматски куца изабрано писмо на било ком систему</small>
           </div>
           <select id="set-input-mode" class="select-input">
-            <option value="virtual">Уграђена SR ћирилица (QWERTZ)</option>
+            <option value="virtual">Уграђена SR тастатура (QWERTZ)</option>
             <option value="system">Системска тастатура (OS)</option>
           </select>
         </div>

@@ -1,6 +1,6 @@
-# дактило.тип — Тренер за српску ћирилицу и класу дактилографа
+# дактило.тип — Тренер за српску ћирилицу, латиницу и класу дактилографа
 
-Minimalistička web aplikacija inspirisana **Monkeytype**-om, napravljena za brzo i precizno slepo kucanje **srpske ćirilice** i pripremu za polaganje **klase daktilografa**.
+Minimalistička web aplikacija inspirisana **Monkeytype**-om, napravljena za brzo i precizno slepo kucanje **srpske ćirilice i latinice** i pripremu za polaganje **klase daktilografa**.
 
 🔗 **Live aplikacija (GitHub Pages):** [https://hrvojebencik.github.io/fast-typing/](https://hrvojebencik.github.io/fast-typing/)
 
@@ -15,12 +15,14 @@ Minimalistička web aplikacija inspirisana **Monkeytype**-om, napravljena za brz
 - **Režimi vežbanja:**
   - `време` (`15s`, `30s`, `60s`, `120s`, `5m`)
   - `речи` (`10`, `25`, `50`, `100`)
-  - `текст` (8 realističnih sudskih, opštinskih, poslovnih i književnih pasusa)
-  - `тешка слова` (ciljani fokus na `љ, њ, џ, ђ, ћ, ч, ж, ш`)
+  - `текст` (30 realističnih sudskih, opštinskih, poslovnih, naučnih i književnih pasusa, uz izbor `насумични`)
+  - `тешка слова` (ciljani fokus na `љ, њ, џ, ђ, ћ, ч, ж, ш` / `lj, nj, dž, đ, ć, č, ž, š`)
   - Modifikatori: `@ интерпункција`, `# бројеви`, `Аа велика слова`
+- **Podrška za oba pisma (Ћирилица / Latinica):**
+  - Jedan klik u zaglavlju (`Ћир` / `Lat`) prebacuje sve tekstove, reči, vizuelnu tastaturu i ugrađeni raspored između srpske ćirilice i srpske latinice.
 - **Ugrađena SR QWERTZ tastatura + Sistemski unos:**
-  - **Уграђена SR** automatski mapira fizičke tastere na standardni srpski ćirilični QWERTZ raspored — radi odmah na bilo kom računaru bez instaliranja tastature.
-  - **Системска (OS)** koristi sistemsku srpsku ćirilicu (uz upozorenje ako je greškom aktivna latinica).
+  - **Уграђена SR** automatski mapira fizičke tastere na standardni srpski QWERTZ raspored (ćirilični ili latinični) — radi odmah na bilo kom računaru bez instaliranja tastature.
+  - **Системска (OS)** koristi sistemsku tastaturu (uz upozorenje ako se unosi pogrešnim pismom).
 - **Vizuelni vodič za prste i analiza slabih tačaka:**
   - Opciona tastatura ispod teksta označava sledeći taster (uključujući suprotni `Shift`) i preporučeni prst.
   - Nakon testa izdvaja najsporija i najčešće pogrešna slova uz dugme **„Вежбај ова слова”**.
@@ -58,7 +60,7 @@ fast-typing/
 ├── index.html          # Glavna struktura i modali (Vodič za klase, Istorija, Podešavanja)
 ├── styles.css          # Teme (Carbon, Serika Dark, Nord, Papir) i Monkeytype stilizacija
 ├── data/
-│   └── serbian.js      # Korpus od 450+ reči, 8 ispitnih tekstova i SR QWERTZ mapiranje
+│   └── serbian.js      # Korpus od 500+ reči, 170+ teških reči, 30 ispitnih tekstova, ćir/lat mapiranje
 └── js/
     ├── app.js          # UI kontroler, unos, vizuelna tastatura i localStorage
     ├── engine.js       # Motor za kucanje, ОУМ/WPM/tačnost/konzistentnost i analiza grešaka

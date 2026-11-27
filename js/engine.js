@@ -2,6 +2,7 @@ import {
   COMMON_WORDS,
   HARD_LETTER_WORDS,
   EXAM_TEXTS,
+  cyrillicToLatin,
   getTypistClass
 } from '../data/serbian.js';
 
@@ -24,6 +25,7 @@ function pickRandom(arr, exclude) {
 export function generateWordList(options = {}) {
   const {
     mode = 'time',
+    script = 'cyrillic',
     count = 60,
     punctuation = false,
     numbers = false,
@@ -33,40 +35,53 @@ export function generateWordList(options = {}) {
     textIndex = null
   } = options;
 
+  const convert = (txt) => (script === 'latin' ? cyrillicToLatin(txt) : txt);
+
   if (mode === 'text') {
     const idx =
       typeof textIndex === 'number' && textIndex >= 0 && textIndex < EXAM_TEXTS.length
         ? textIndex
         : Math.floor(Math.random() * EXAM_TEXTS.length);
     const chosen = EXAM_TEXTS[idx];
+    const body = convert(chosen.text);
     return {
-      words: chosen.text.split(/\s+/).filter(Boolean),
-      meta: { title: chosen.title, category: chosen.category, textIndex: idx }
+      words: body.split(/\s+/).filter(Boolean),
+      meta: {
+        title: convert(chosen.title),
+        category: convert(chosen.category),
+        textIndex: idx
+      }
     };
   }
 
   if (mode === 'exam') {
     // 5-минутни симулатор испита: спајамо више реалистичних текстова насумичним редоследом
     const shuffled = [...EXAM_TEXTS].sort(() => Math.random() - 0.5);
-    const combined = shuffled.map((t) => t.text).join(' ');
+    const combined = convert(shuffled.map((t) => t.text).join(' '));
     return {
       words: combined.split(/\s+/).filter(Boolean),
-      meta: { title: 'Испит за класу (5 мин)', category: 'Званична симулација' }
+      meta: {
+        title: script === 'latin' ? 'Ispit za klasu (5 min)' : 'Испит за класу (5 мин)',
+        category: script === 'latin' ? 'Zvanična simulacija' : 'Званична симулација'
+      }
     };
   }
 
   // Пул речи за режиме Време / Речи / Тешка слова
-  let pool = COMMON_WORDS;
+  const baseCommon = script === 'latin' ? COMMON_WORDS.map(cyrillicToLatin) : COMMON_WORDS;
+  const baseHard = script === 'latin' ? HARD_LETTER_WORDS.map(cyrillicToLatin) : HARD_LETTER_WORDS;
+
+  let pool = baseCommon;
   if (targetLetters && targetLetters.length > 0) {
     const lowerTargets = targetLetters.map((c) => c.toLowerCase());
-    const matched = [...COMMON_WORDS, ...HARD_LETTER_WORDS].filter((w) =>
+    const matched = [...baseCommon, ...baseHard].filter((w) =>
       lowerTargets.some((ch) => w.toLowerCase().includes(ch))
     );
     if (matched.length >= 6) {
       pool = matched;
     }
   } else if (hardLetters || mode === 'hard') {
-    pool = HARD_LETTER_WORDS;
+    pool = baseHard;
   }
 
   const words = [];
@@ -74,6 +89,7 @@ export function generateWordList(options = {}) {
   let nextCapital = uppercase || punctuation;
   const punctMarks = [',', ',', ',', '.', '.', ':', ';', '?', '!'];
   const numberSamples = ['10', '15', '20', '24', '30', '45', '100', '160', '250', '300', '350', '2026'];
+  const startsWithLetter = /^[а-яђјљњћџa-zčćđšž]/i;
 
   for (let i = 0; i < count; i++) {
     let word;
@@ -84,10 +100,10 @@ export function generateWordList(options = {}) {
     }
     prev = word;
 
-    if (nextCapital && /^[а-яђјљњћџ]/i.test(word)) {
+    if (nextCapital && startsWithLetter.test(word)) {
       word = capitalizeFirst(word);
       nextCapital = false;
-    } else if (uppercase && Math.random() < 0.12 && /^[а-яђјљњћџ]/i.test(word)) {
+    } else if (uppercase && Math.random() < 0.12 && startsWithLetter.test(word)) {
       word = capitalizeFirst(word);
     }
 
