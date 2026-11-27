@@ -1013,7 +1013,9 @@ function goNextTest() {
 
 document.getElementById('btn-restart').addEventListener('click', () => startNewTest({ repeatSame: true }));
 document.getElementById('btn-next-test').addEventListener('click', goNextTest);
-document.getElementById('brand-reset').addEventListener('click', () => startNewTest());
+document.getElementById('brand-reset').addEventListener('click', () => {
+  setScript(persisted.config.script === 'cyrillic' ? 'latin' : 'cyrillic');
+});
 document.getElementById('btn-res-next').addEventListener('click', goNextTest);
 document.getElementById('btn-res-repeat').addEventListener('click', () => startNewTest({ repeatSame: true }));
 
