@@ -1,5 +1,12 @@
 # дактило.тип — Тренер за српску ћирилицу, латиницу и класу дактилографа
 
+> **In English:** a Monkeytype-style typing trainer for Serbian Cyrillic and Latin, built to prepare for the
+> official Serbian typist class exam (*klasa daktilografa*). It measures keystrokes per minute the way the exam
+> does, simulates the exam (three 5-minute texts, best result counts, error limit), maps any physical keyboard to
+> the Serbian QWERTZ layout in the browser, shows which finger to use, and finds your slowest and most-missed
+> letters. Vanilla JavaScript with no dependencies or build step: a typing engine, a canvas chart and Web Audio
+> sound, about 1,900 lines. **[Try it live](https://hrvojebencik.github.io/fast-typing/)**.
+
 Minimalistička web aplikacija inspirisana **Monkeytype**-om, napravljena za brzo i precizno slepo kucanje **srpske ćirilice i latinice** i pripremu za polaganje **klase daktilografa**.
 
 🔗 **Live aplikacija (GitHub Pages):** [https://hrvojebencik.github.io/fast-typing/](https://hrvojebencik.github.io/fast-typing/)
